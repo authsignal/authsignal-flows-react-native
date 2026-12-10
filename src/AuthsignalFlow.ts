@@ -1,7 +1,9 @@
 import { Platform } from 'react-native';
 
+import type { FlowIdentifier, SignInResponse } from './AuthsignalFlows.types';
 import AuthsignalFlowsModule from './AuthsignalFlowsModule';
 import { AuthsignalFlowEmail } from './email';
+import { mapNativeError } from './errors';
 import { AuthsignalFlowInApp } from './inapp';
 import { AuthsignalFlowPasskey } from './passkey';
 import { AuthsignalFlowPush } from './push';
@@ -46,7 +48,41 @@ export class AuthsignalFlow {
     this.session = new AuthsignalFlowSession();
   }
 
+  /**
+   * Identifies an existing user on a sign-in step.
+   */
+  async signIn(identifier: FlowIdentifier): Promise<SignInResponse> {
+    const { email, phoneNumber, username } = toNativeIdentifier(identifier);
+
+    try {
+      return await AuthsignalFlowsModule.signIn(email, phoneNumber, username);
+    } catch (ex) {
+      throw mapNativeError(ex);
+    }
+  }
+
+  /**
+   * Identifies a new user on a sign-in step that allows sign-up.
+   */
+  async signUp(identifier: FlowIdentifier): Promise<SignInResponse> {
+    const { email, phoneNumber, username } = toNativeIdentifier(identifier);
+
+    try {
+      return await AuthsignalFlowsModule.signUp(email, phoneNumber, username);
+    } catch (ex) {
+      throw mapNativeError(ex);
+    }
+  }
+
   setChallengeToken(challengeToken: string): void {
     AuthsignalFlowsModule.setChallengeToken(challengeToken);
   }
+}
+
+function toNativeIdentifier(identifier: FlowIdentifier) {
+  return {
+    email: 'email' in identifier ? identifier.email : undefined,
+    phoneNumber: 'phoneNumber' in identifier ? identifier.phoneNumber : undefined,
+    username: 'username' in identifier ? identifier.username : undefined,
+  };
 }

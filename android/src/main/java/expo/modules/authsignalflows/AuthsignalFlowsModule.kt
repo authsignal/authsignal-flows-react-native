@@ -2,6 +2,7 @@ package expo.modules.authsignalflows
 
 import com.authsignal.flows.AuthsignalFlows
 import com.authsignal.flows.AuthsignalFlowsError
+import com.authsignal.flows.FlowIdentifier
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -21,6 +22,18 @@ class AuthsignalFlowsModule : Module() {
 
     Function("setChallengeToken") { challengeToken: String ->
       client().setChallengeToken(challengeToken)
+    }
+
+    AsyncFunction("signIn") Coroutine { email: String?, phoneNumber: String?, username: String? ->
+      val identifier = identifier(email, phoneNumber, username)
+
+      runSdkCall { client().signIn(identifier) }
+    }
+
+    AsyncFunction("signUp") Coroutine { email: String?, phoneNumber: String?, username: String? ->
+      val identifier = identifier(email, phoneNumber, username)
+
+      runSdkCall { client().signUp(identifier) }
     }
 
     AsyncFunction("emailChallenge") Coroutine { email: String? ->
@@ -187,6 +200,13 @@ class AuthsignalFlowsModule : Module() {
     } catch (error: AuthsignalFlowsError) {
       throw AuthsignalFlowsException(error)
     }
+  }
+
+  private fun identifier(email: String?, phoneNumber: String?, username: String?): FlowIdentifier = when {
+    email != null -> FlowIdentifier.Email(email)
+    phoneNumber != null -> FlowIdentifier.PhoneNumber(phoneNumber)
+    username != null -> FlowIdentifier.Username(username)
+    else -> throw InvalidIdentifierException()
   }
 
   private fun client(): AuthsignalFlows = authsignal ?: throw NotInitializedException()

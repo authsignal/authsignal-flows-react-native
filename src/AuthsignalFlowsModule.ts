@@ -6,6 +6,7 @@ import type {
   PushChallenge,
   PushChallengeResponse,
   PushVerifyResponse,
+  SignInResponse,
   SmsChallengeResponse,
   VerifyResponse,
   WhatsappChallengeResponse,
@@ -15,6 +16,9 @@ import type {
 declare class AuthsignalFlowsModule extends NativeModule<{}> {
   initialize(tenantId: string, apiUrl: string, clientId?: string): void;
   setChallengeToken(challengeToken: string): void;
+
+  signIn(email?: string, phoneNumber?: string, username?: string): Promise<SignInResponse>;
+  signUp(email?: string, phoneNumber?: string, username?: string): Promise<SignInResponse>;
 
   emailChallenge(email?: string): Promise<EmailChallengeResponse>;
   emailVerify(verificationCode: string): Promise<VerifyResponse>;

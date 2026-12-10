@@ -15,6 +15,18 @@ public class AuthsignalFlowsModule: Module {
       try self.client().setChallengeToken(challengeToken: challengeToken)
     }
 
+    AsyncFunction("signIn") { (email: String?, phoneNumber: String?, username: String?) async throws -> [String: Any?] in
+      let identifier = try Self.identifier(email: email, phoneNumber: phoneNumber, username: username)
+
+      return try await self.run { try await self.client().signIn(identifier: identifier) }
+    }
+
+    AsyncFunction("signUp") { (email: String?, phoneNumber: String?, username: String?) async throws -> [String: Any?] in
+      let identifier = try Self.identifier(email: email, phoneNumber: phoneNumber, username: username)
+
+      return try await self.run { try await self.client().signUp(identifier: identifier) }
+    }
+
     AsyncFunction("emailChallenge") { (email: String?) async throws -> [String: Any?] in
       try await self.run { try await self.client().email.challenge(email: email) }
     }
@@ -201,6 +213,16 @@ public class AuthsignalFlowsModule: Module {
     } catch let error as AuthsignalError {
       throw AuthsignalFlowsError(error)
     }
+  }
+
+  private static func identifier(email: String?, phoneNumber: String?, username: String?) throws -> FlowIdentifier {
+    if let email { return .email(email) }
+
+    if let phoneNumber { return .phoneNumber(phoneNumber) }
+
+    if let username { return .username(username) }
+
+    throw InvalidIdentifierException()
   }
 
   private static func keychainAccess(from value: String?) -> KeychainAccess {

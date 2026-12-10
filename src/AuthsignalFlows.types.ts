@@ -56,6 +56,13 @@ export type FlowUser = {
   authenticators: FlowUserAuthenticator[];
 };
 
+export type FlowIdentifier = { email: string } | { phoneNumber: string } | { username: string };
+
+export type SignInResponse = {
+  action: FlowAction;
+  challengeToken: string;
+};
+
 export type VerifyResponse = {
   action: FlowAction;
   challengeToken: string;
